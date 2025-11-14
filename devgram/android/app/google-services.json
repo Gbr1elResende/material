@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "139177789682",
+    "project_id": "devgram-b276b",
+    "storage_bucket": "devgram-b276b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:139177789682:android:09e51b23cb2a29f3cba86b",
+        "android_client_info": {
+          "package_name": "com.example.devgram"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "139177789682-hnrcipjriuh05jvh8i491514ocj39ptj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwgv639j0-bSngj_6-b6weRYD9z3R5Z0Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "139177789682-hnrcipjriuh05jvh8i491514ocj39ptj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

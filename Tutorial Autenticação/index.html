@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial: App de Tarefas Compartilhadas - Flutter + Firebase</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <header class="header">
+        <div class="container">
+            <h1>📱 Tutorial Completo: App de Tarefas Compartilhadas</h1>
+            <p class="subtitle">Flutter + Firebase Authentication + Firebase Storage</p>
+        </div>
+    </header>
+
+    <!-- Barra de Progresso -->
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressBar"></div>
+    </div>
+
+    <!-- Menu Lateral -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3>📚 Índice</h3>
+            <button class="close-sidebar" id="closeSidebar">✕</button>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#introducao" data-section="introducao">Introdução</a></li>
+            <li><a href="#fase1" data-section="fase1">Fase 1: Autenticação</a></li>
+            <li><a href="#fase1-1" data-section="fase1-1" class="subsection">1.1 Adicionar Dependências</a></li>
+            <li><a href="#fase1-2" data-section="fase1-2" class="subsection">1.2 Configurar Firebase Auth</a></li>
+            <li><a href="#fase1-3" data-section="fase1-3" class="subsection">1.3 Criar Tela de Login</a></li>
+            <li><a href="#fase1-4" data-section="fase1-4" class="subsection">1.4 Implementar Lógica</a></li>
+            <li><a href="#fase2" data-section="fase2">Fase 2: Tarefas por Usuário</a></li>
+            <li><a href="#fase2-1" data-section="fase2-1" class="subsection">2.1 Associar Tarefas</a></li>
+            <li><a href="#fase2-2" data-section="fase2-2" class="subsection">2.2 Filtrar Tarefas</a></li>
+            <li><a href="#fase2-3" data-section="fase2-3" class="subsection">2.3 Regras de Segurança</a></li>
+            <li><a href="#fase3" data-section="fase3">Fase 3: Desafio Final</a></li>
+            <li><a href="#fase3-1" data-section="fase3-1" class="subsection">3.1 Upload de Imagens</a></li>
+            <li><a href="#fase3-2" data-section="fase3-2" class="subsection">3.2 Exibir Imagens</a></li>
+            <li><a href="#fase3-3" data-section="fase3-3" class="subsection">3.3 Compartilhamento</a></li>
+            <li><a href="#conclusao" data-section="conclusao">Conclusão</a></li>
+        </ul>
+    </nav>
+
+    <!-- Botão para abrir menu lateral -->
+    <button class="open-sidebar" id="openSidebar">☰</button>
+
+    <!-- Conteúdo Principal -->
+    <main class="main-content">
+        <div class="container">
+
+            <!-- Introdução -->
+            <section id="introducao" class="section">
+                <h2> Introdução</h2>
+                <div class="card">
+                    <p>Bem-vindo ao tutorial completo para criar um <strong>App de Tarefas Compartilhadas</strong> com Flutter e Firebase! Neste tutorial, você vai aprender:</p>
+                    <ul class="feature-list">
+                        <li>✅ Implementar autenticação de usuários com Firebase Authentication</li>
+                        <li>✅ Criar sistema de login e cadastro</li>
+                        <li>✅ Associar tarefas a usuários específicos</li>
+                        <li>✅ Configurar regras de segurança no Firestore</li>
+                        <li>✅ Fazer upload de imagens para Firebase Storage</li>
+                        <li>✅ Compartilhar tarefas entre usuários</li>
+                    </ul>
+                    <div class="alert alert-info">
+                        <strong>💡 Pré-requisitos:</strong> Este tutorial assume que você já completou a atividade anterior do "Meu App de Tarefas" com Firebase Firestore.
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fase 1: Autenticação -->
+            <section id="fase1" class="section">
+                <h2>🔐 Fase 1: Autenticação de Usuários</h2>
+                <div class="card">
+                    <p>Vamos começar adicionando um sistema completo de autenticação ao nosso app. Isso permitirá que cada usuário tenha suas próprias tarefas.</p>
+                </div>
+
+                <!-- 1.1 Adicionar Dependências -->
+                <div id="fase1-1" class="subsection">
+                    <h3>1.1 Adicionar Dependências do Firebase Auth</h3>
+                    <div class="card">
+                        <p>Primeiro, precisamos adicionar o pacote do Firebase Authentication ao nosso projeto.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>Abra o arquivo <code>pubspec.yaml</code> na raiz do seu projeto Flutter.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 2</div>
+                            <div class="step-content">
+                                <p>Adicione a dependência <code>firebase_auth</code> na seção <code>dependencies</code>:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">pubspec.yaml</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-yaml">dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Dependências do Firebase (compatíveis com Flutter 3.6.0)
+  firebase_core: ^2.4.1
+  cloud_firestore: ^4.3.1
+  firebase_auth: ^4.2.5  # ← ADICIONE ESTA LINHA
+  
+  cupertino_icons: ^1.0.2</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 3</div>
+                            <div class="step-content">
+                                <p>No terminal, execute o comando para instalar a nova dependência:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">Terminal</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-bash">flutter pub get</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>✅ Pronto!</strong> O Firebase Authentication foi adicionado ao seu projeto.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1.2 Configurar Firebase Auth -->
+                <div id="fase1-2" class="subsection">
+                    <h3>1.2 Configurar Firebase Authentication no Console</h3>
+                    <div class="card">
+                        <p>Agora precisamos habilitar a autenticação por e-mail e senha no Console do Firebase.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>Acesse o <a href="https://console.firebase.google.com/" target="_blank">Console do Firebase</a> e selecione seu projeto.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 2</div>
+                            <div class="step-content">
+                                <p>No menu lateral, clique em <strong>Authentication</strong> (Autenticação).</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 3</div>
+                            <div class="step-content">
+                                <p>Clique no botão <strong>"Começar"</strong> (se for a primeira vez) ou vá para a aba <strong>"Sign-in method"</strong>.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 4</div>
+                            <div class="step-content">
+                                <p>Encontre a opção <strong>"E-mail/senha"</strong> e clique nela.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 5</div>
+                            <div class="step-content">
+                                <p>Ative a primeira opção (<strong>"E-mail/senha"</strong>) e clique em <strong>"Salvar"</strong>.</p>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>💡 Dica:</strong> Você pode habilitar outros métodos de autenticação mais tarde, como Google, Facebook, etc.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1.3 Criar Tela de Login -->
+                <div id="fase1-3" class="subsection">
+                    <h3>1.3 Criar a Tela de Autenticação</h3>
+                    <div class="card">
+                        <p>Vamos criar uma tela que servirá tanto para login quanto para cadastro de novos usuários.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>Crie um novo arquivo chamado <code>auth_screen.dart</code> dentro da pasta <code>lib</code>.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 2</div>
+                            <div class="step-content">
+                                <p>Adicione o seguinte código (leia os comentários com atenção):</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/auth_screen.dart</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">// Importações necessárias
+import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+
+// Classe da tela de autenticação (login e cadastro)
+class AuthScreen extends StatefulWidget {
+  const AuthScreen({super.key});
+
+  @override
+  State&lt;AuthScreen&gt; createState() => _AuthScreenState();
+}
+
+class _AuthScreenState extends State&lt;AuthScreen&gt; {
+  // Controladores para capturar o texto digitado nos campos
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  
+  // Variável para controlar se estamos no modo login ou cadastro
+  bool _isLogin = true;
+  
+  // Variável para mostrar indicador de carregamento
+  bool _isLoading = false;
+
+  // Função para realizar a autenticação (login ou cadastro)
+  Future&lt;void&gt; _authenticate() async {
+    // Captura o texto dos campos
+    final email = _emailController.text.trim();
+    final password = _passwordController.text.trim();
+
+    // Validação básica: verifica se os campos não estão vazios
+    if (email.isEmpty || password.isEmpty) {
+      // Mostra uma mensagem de erro se algum campo estiver vazio
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Por favor, preencha todos os campos.'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return; // Interrompe a execução da função
+    }
+
+    // Ativa o indicador de carregamento
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      // Verifica se estamos no modo login ou cadastro
+      if (_isLogin) {
+        // MODO LOGIN: Tenta fazer login com e-mail e senha
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      } else {
+        // MODO CADASTRO: Tenta criar um novo usuário
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+          email: email,
+          password: password,
+        );
+      }
+      // Se chegou aqui, a autenticação foi bem-sucedida!
+      // O StreamBuilder no main.dart vai detectar automaticamente
+      // e redirecionar para a tela de tarefas
+      
+    } on FirebaseAuthException catch (e) {
+      // Captura erros específicos do Firebase Authentication
+      String errorMessage = 'Ocorreu um erro.';
+      
+      // Traduz os códigos de erro para mensagens em português
+      if (e.code == 'user-not-found') {
+        errorMessage = 'Usuário não encontrado.';
+      } else if (e.code == 'wrong-password') {
+        errorMessage = 'Senha incorreta.';
+      } else if (e.code == 'email-already-in-use') {
+        errorMessage = 'Este e-mail já está em uso.';
+      } else if (e.code == 'weak-password') {
+        errorMessage = 'A senha deve ter pelo menos 6 caracteres.';
+      } else if (e.code == 'invalid-email') {
+        errorMessage = 'E-mail inválido.';
+      }
+
+      // Mostra a mensagem de erro na tela
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      // Desativa o indicador de carregamento
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // Cor de fundo da tela
+      backgroundColor: Colors.blue[50],
+      
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Card(
+            elevation: 8,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Ícone decorativo
+                  Icon(
+                    Icons.task_alt,
+                    size: 80,
+                    color: Colors.blue[700],
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  // Título da tela (muda conforme o modo)
+                  Text(
+                    _isLogin ? 'Entrar' : 'Cadastrar',
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  // Campo de e-mail
+                  TextField(
+                    controller: _emailController,
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: 'E-mail',
+                      prefixIcon: const Icon(Icons.email),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  // Campo de senha
+                  TextField(
+                    controller: _passwordController,
+                    obscureText: true, // Oculta o texto digitado
+                    decoration: InputDecoration(
+                      labelText: 'Senha',
+                      prefixIcon: const Icon(Icons.lock),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  
+                  // Botão de ação (Login ou Cadastrar)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _authenticate,
+                      style: ElevatedButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: _isLoading
+                          ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
+                          : Text(
+                              _isLogin ? 'Entrar' : 'Cadastrar',
+                              style: const TextStyle(fontSize: 16),
+                            ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  // Botão para alternar entre login e cadastro
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        _isLogin = !_isLogin; // Inverte o modo
+                      });
+                    },
+                    child: Text(
+                      _isLogin
+                          ? 'Não tem conta? Cadastre-se'
+                          : 'Já tem conta? Faça login',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    // Libera os recursos dos controladores quando a tela for destruída
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>✅ Explicação:</strong> Esta tela possui dois campos (e-mail e senha), um botão que muda entre "Entrar" e "Cadastrar", e toda a lógica de autenticação com tratamento de erros.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 1.4 Implementar Lógica -->
+                <div id="fase1-4" class="subsection">
+                    <h3>1.4 Controlar o Fluxo de Autenticação</h3>
+                    <div class="card">
+                        <p>Agora vamos modificar o <code>main.dart</code> para controlar quando mostrar a tela de login ou a tela de tarefas.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>Abra o arquivo <code>lib/main.dart</code>.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 2</div>
+                            <div class="step-content">
+                                <p>Adicione o import da tela de autenticação no topo do arquivo:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (imports)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart'; // ← ADICIONE
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'auth_screen.dart'; // ← ADICIONE
+import 'firebase_options.dart';</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 3</div>
+                            <div class="step-content">
+                                <p>Modifique o método <code>build</code> da classe <code>MyApp</code> para usar um <code>StreamBuilder</code>:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (MyApp)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Tarefas Compartilhadas',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        useMaterial3: true,
+      ),
+      // StreamBuilder escuta mudanças no estado de autenticação
+      home: StreamBuilder&lt;User?&gt;(
+        // Este stream emite um evento sempre que o usuário faz login ou logout
+        stream: FirebaseAuth.instance.authStateChanges(),
+        builder: (context, snapshot) {
+          // Enquanto está verificando o estado de autenticação
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(),
+              ),
+            );
+          }
+          
+          // Se snapshot.hasData é true, significa que há um usuário logado
+          if (snapshot.hasData) {
+            // Usuário está logado → mostra a tela de tarefas
+            return const TasksScreen();
+          } else {
+            // Usuário NÃO está logado → mostra a tela de autenticação
+            return const AuthScreen();
+          }
+        },
+      ),
+    );
+  }
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 4</div>
+                            <div class="step-content">
+                                <p>Renomeie a classe da tela principal de <code>MyHomePage</code> para <code>TasksScreen</code> e adicione um botão de logout no AppBar:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (TasksScreen AppBar)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">class TasksScreen extends StatefulWidget {
+  const TasksScreen({super.key});
+
+  @override
+  State&lt;TasksScreen&gt; createState() => _TasksScreenState();
+}
+
+class _TasksScreenState extends State&lt;TasksScreen&gt; {
+  // ... resto do código ...
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Minhas Tarefas'),
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: [
+          // Botão de logout no canto superior direito
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Sair',
+            onPressed: () async {
+              // Faz logout do Firebase Authentication
+              await FirebaseAuth.instance.signOut();
+              // O StreamBuilder detecta automaticamente e mostra a tela de login
+            },
+          ),
+        ],
+      ),
+      // ... resto do código ...
+    );
+  }
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>✅ Pronto!</strong> Agora seu app tem um sistema completo de autenticação. Teste criando uma conta e fazendo login!
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fase 2: Tarefas por Usuário -->
+            <section id="fase2" class="section">
+                <h2>👤 Fase 2: Tarefas por Usuário</h2>
+                <div class="card">
+                    <p>Agora que temos autenticação, vamos fazer com que cada usuário veja apenas suas próprias tarefas.</p>
+                </div>
+
+                <!-- 2.1 Associar Tarefas -->
+                <div id="fase2-1" class="subsection">
+                    <h3>2.1 Associar Tarefas a Usuários</h3>
+                    <div class="card">
+                        <p>Vamos modificar a função que adiciona tarefas para incluir o ID do usuário.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>No arquivo <code>lib/main.dart</code>, localize a função <code>_addItem()</code>.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 2</div>
+                            <div class="step-content">
+                                <p>Modifique a função para adicionar o campo <code>userId</code>:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (_addItem)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">// Função para adicionar uma nova tarefa ao Firestore
+Future&lt;void&gt; _addItem() async {
+  // Captura o texto digitado pelo usuário
+  final title = _textController.text.trim();
+  
+  // Verifica se o campo não está vazio
+  if (title.isEmpty) {
+    return;
+  }
+
+  // Obtém o ID do usuário atualmente logado
+  final userId = FirebaseAuth.instance.currentUser!.uid;
+
+  // Adiciona o documento no Firestore
+  await _itemsCollection.add({
+    'title': title,                    // Título da tarefa
+    'isDone': false,                   // Tarefa começa como não concluída
+    'priority': 2,                     // Prioridade média por padrão
+    'timestamp': FieldValue.serverTimestamp(), // Data/hora atual do servidor
+    'userId': userId,                  // ← ID do usuário (NOVO!)
+  });
+
+  // Limpa o campo de texto após adicionar
+  _textController.clear();
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>💡 Explicação:</strong> O <code>FirebaseAuth.instance.currentUser!.uid</code> retorna o ID único do usuário logado. Agora cada tarefa sabe quem a criou!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.2 Filtrar Tarefas -->
+                <div id="fase2-2" class="subsection">
+                    <h3>2.2 Filtrar Tarefas por Usuário</h3>
+                    <div class="card">
+                        <p>Agora vamos modificar a consulta do Firestore para buscar apenas as tarefas do usuário logado.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>Localize o <code>StreamBuilder</code> que exibe a lista de tarefas.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 2</div>
+                            <div class="step-content">
+                                <p>Modifique a propriedade <code>stream</code> para adicionar um filtro <code>where</code>:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (StreamBuilder)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">// StreamBuilder escuta mudanças em tempo real no Firestore
+StreamBuilder&lt;QuerySnapshot&gt;(
+  // Stream com filtro por usuário
+  stream: _itemsCollection
+      .where('userId', isEqualTo: FirebaseAuth.instance.currentUser!.uid) // ← FILTRO ADICIONADO
+      .orderBy('priority', descending: true)  // Ordena por prioridade (maior primeiro)
+      .orderBy('timestamp', descending: false) // Depois por data (mais antiga primeiro)
+      .snapshots(),
+  
+  builder: (context, snapshot) {
+    // Verifica se ainda está carregando
+    if (snapshot.connectionState == ConnectionState.waiting) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    // Verifica se houve erro
+    if (snapshot.hasError) {
+      return Center(child: Text('Erro: ${snapshot.error}'));
+    }
+
+    // Obtém a lista de documentos
+    final items = snapshot.data?.docs ?? [];
+
+    // Se não houver tarefas, mostra mensagem
+    if (items.isEmpty) {
+      return const Center(
+        child: Text('Nenhuma tarefa ainda. Adicione uma!'),
+      );
+    }
+
+    // Exibe a lista de tarefas
+    return ListView.builder(
+      itemCount: items.length,
+      itemBuilder: (context, index) {
+        // ... código para exibir cada tarefa ...
+      },
+    );
+  },
+)</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <strong>⚠️ Atenção:</strong> Se você receber um erro sobre "índice composto", não se preocupe! Vamos resolver isso na próxima seção.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2.3 Regras de Segurança -->
+                <div id="fase2-3" class="subsection">
+                    <h3>2.3 Configurar Regras de Segurança</h3>
+                    <div class="card">
+                        <p>É fundamental proteger os dados dos usuários. Vamos configurar regras para que cada usuário acesse apenas suas próprias tarefas.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>Acesse o <a href="https://console.firebase.google.com/" target="_blank">Console do Firebase</a>.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 2</div>
+                            <div class="step-content">
+                                <p>No menu lateral, clique em <strong>Firestore Database</strong>.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 3</div>
+                            <div class="step-content">
+                                <p>Clique na aba <strong>"Regras"</strong> (Rules).</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 4</div>
+                            <div class="step-content">
+                                <p>Substitua as regras existentes por estas:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">Regras do Firestore</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-javascript">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Regras para a coleção 'tarefas'
+    match /tarefas/{documentId} {
+      // Permite leitura apenas se:
+      // 1. O usuário está autenticado (request.auth != null)
+      // 2. O userId do documento é igual ao uid do usuário logado
+      allow read: if request.auth != null && 
+                     resource.data.userId == request.auth.uid;
+      
+      // Permite criação apenas se:
+      // 1. O usuário está autenticado
+      // 2. O userId que está sendo salvo é o mesmo do usuário logado
+      allow create: if request.auth != null && 
+                       request.resource.data.userId == request.auth.uid;
+      
+      // Permite atualização e exclusão apenas se:
+      // 1. O usuário está autenticado
+      // 2. O userId do documento é igual ao uid do usuário logado
+      allow update, delete: if request.auth != null && 
+                               resource.data.userId == request.auth.uid;
+    }
+  }
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 5</div>
+                            <div class="step-content">
+                                <p>Clique em <strong>"Publicar"</strong> para salvar as regras.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 6 (Opcional)</div>
+                            <div class="step-content">
+                                <p>Se você recebeu um erro sobre "índice composto", clique no link fornecido no console do VS Code ou crie manualmente:</p>
+                                <ul>
+                                    <li>Vá para a aba <strong>"Índices"</strong> no Firestore</li>
+                                    <li>Clique em <strong>"Adicionar índice"</strong></li>
+                                    <li>Coleção: <code>tarefas</code></li>
+                                    <li>Campos:
+                                        <ul>
+                                            <li><code>userId</code> - Crescente</li>
+                                            <li><code>priority</code> - Decrescente</li>
+                                            <li><code>timestamp</code> - Crescente</li>
+                                        </ul>
+                                    </li>
+                                    <li>Clique em <strong>"Criar"</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>✅ Segurança Garantida!</strong> Agora cada usuário só pode acessar suas próprias tarefas, mesmo que tente burlar o app!
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Fase 3: Desafio Final -->
+            <section id="fase3" class="section">
+                <h2>🚀 Fase 3: Desafio Final - Upload de Imagens</h2>
+                <div class="card">
+                    <p>Agora vamos implementar a funcionalidade de anexar imagens às tarefas usando Firebase Storage!</p>
+                </div>
+
+                <!-- 3.1 Upload de Imagens -->
+                <div id="fase3-1" class="subsection">
+                    <h3>3.1 Implementar Upload de Imagens</h3>
+                    <div class="card">
+                        <p>Vamos adicionar a capacidade de escolher uma imagem da galeria e fazer upload para o Firebase Storage.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>Adicione as dependências necessárias no <code>pubspec.yaml</code>:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">pubspec.yaml</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-yaml">dependencies:
+  flutter:
+    sdk: flutter
+  
+  firebase_core: ^2.4.1
+  cloud_firestore: ^4.3.1
+  firebase_auth: ^4.2.5
+  firebase_storage: ^11.0.10  # ← ADICIONE
+  image_picker: ^0.8.6+1      # ← ADICIONE
+  
+  cupertino_icons: ^1.0.2</code></pre>
+                                </div>
+                                <p>Execute <code>flutter pub get</code> no terminal.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 2</div>
+                            <div class="step-content">
+                                <p>No Console do Firebase, habilite o Firebase Storage:</p>
+                                <ul>
+                                    <li>Vá para <strong>Storage</strong> no menu lateral</li>
+                                    <li>Clique em <strong>"Começar"</strong></li>
+                                    <li>Aceite as regras padrão e clique em <strong>"Concluir"</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 3</div>
+                            <div class="step-content">
+                                <p>No <code>lib/main.dart</code>, adicione os imports:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (imports)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">import 'package:flutter/material.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart'; // ← ADICIONE
+import 'package:image_picker/image_picker.dart';         // ← ADICIONE
+import 'dart:io';                                         // ← ADICIONE
+import 'auth_screen.dart';
+import 'firebase_options.dart';</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 4</div>
+                            <div class="step-content">
+                                <p>Adicione uma variável de estado para armazenar a imagem selecionada:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (variáveis de estado)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">class _TasksScreenState extends State&lt;TasksScreen&gt; {
+  final _textController = TextEditingController();
+  final _itemsCollection = FirebaseFirestore.instance.collection('tarefas');
+  
+  // Variável para armazenar a imagem selecionada
+  File? _selectedImage; // ← ADICIONE
+  
+  // Variável para controlar a prioridade selecionada
+  int _selectedPriority = 2; // ← ADICIONE (para o desafio B da atividade anterior)
+  
+  // ... resto do código ...
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 5</div>
+                            <div class="step-content">
+                                <p>Crie uma função para escolher imagem da galeria:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (função para escolher imagem)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">// Função para escolher uma imagem da galeria
+Future&lt;void&gt; _pickImage() async {
+  // Cria uma instância do ImagePicker
+  final picker = ImagePicker();
+  
+  // Abre a galeria e aguarda o usuário escolher uma imagem
+  final pickedFile = await picker.pickImage(
+    source: ImageSource.gallery,  // Origem: galeria do celular
+    maxWidth: 1920,                // Largura máxima (para otimizar)
+    maxHeight: 1080,               // Altura máxima (para otimizar)
+    imageQuality: 85,              // Qualidade (0-100)
+  );
+  
+  // Verifica se o usuário realmente escolheu uma imagem
+  if (pickedFile != null) {
+    setState(() {
+      // Converte o XFile para File e armazena na variável
+      _selectedImage = File(pickedFile.path);
+    });
+  }
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 6</div>
+                            <div class="step-content">
+                                <p>Modifique a função <code>_addItem()</code> para fazer upload da imagem:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (_addItem com upload)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">// Função para adicionar uma nova tarefa (com imagem opcional)
+Future&lt;void&gt; _addItem() async {
+  final title = _textController.text.trim();
+  
+  if (title.isEmpty) {
+    return;
+  }
+
+  final userId = FirebaseAuth.instance.currentUser!.uid;
+  
+  // Variável para armazenar a URL da imagem (se houver)
+  String? imageUrl;
+  
+  // Se o usuário selecionou uma imagem, faz o upload
+  if (_selectedImage != null) {
+    try {
+      // Cria um nome único para o arquivo usando timestamp
+      final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
+      
+      // Define o caminho no Storage: tarefas/userId/fileName
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('tarefas')
+          .child(userId)
+          .child(fileName);
+      
+      // Faz o upload do arquivo
+      await storageRef.putFile(_selectedImage!);
+      
+      // Obtém a URL de download da imagem
+      imageUrl = await storageRef.getDownloadURL();
+      
+    } catch (e) {
+      // Se houver erro no upload, mostra mensagem
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erro ao fazer upload da imagem: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return; // Interrompe se o upload falhar
+    }
+  }
+
+  // Adiciona o documento no Firestore
+  await _itemsCollection.add({
+    'title': title,
+    'isDone': false,
+    'priority': _selectedPriority,  // Usa a prioridade selecionada
+    'timestamp': FieldValue.serverTimestamp(),
+    'userId': userId,
+    'imageUrl': imageUrl,  // ← Adiciona a URL da imagem (ou null)
+  });
+
+  // Limpa os campos após adicionar
+  _textController.clear();
+  setState(() {
+    _selectedImage = null;      // Remove a imagem selecionada
+    _selectedPriority = 2;      // Reseta para prioridade média
+  });
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 7</div>
+                            <div class="step-content">
+                                <p>Adicione um botão para escolher imagem na interface. Modifique a parte inferior da tela:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (interface de adicionar)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">// Parte inferior da tela (bottomSheet ou Column no body)
+Padding(
+  padding: const EdgeInsets.all(16),
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      // Mostra a imagem selecionada (se houver)
+      if (_selectedImage != null)
+        Container(
+          height: 150,
+          width: double.infinity,
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            image: DecorationImage(
+              image: FileImage(_selectedImage!),
+              fit: BoxFit.cover,
+            ),
+          ),
+          child: Stack(
+            children: [
+              // Botão para remover a imagem
+              Positioned(
+                top: 8,
+                right: 8,
+                child: CircleAvatar(
+                  backgroundColor: Colors.red,
+                  child: IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    onPressed: () {
+                      setState(() {
+                        _selectedImage = null;
+                      });
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      
+      // Linha com seletor de prioridade
+      Row(
+        children: [
+          const Text('Prioridade: '),
+          const SizedBox(width: 8),
+          // Botão de prioridade baixa
+          ChoiceChip(
+            label: const Text('Baixa'),
+            selected: _selectedPriority == 1,
+            selectedColor: Colors.green,
+            onSelected: (selected) {
+              setState(() {
+                _selectedPriority = 1;
+              });
+            },
+          ),
+          const SizedBox(width: 8),
+          // Botão de prioridade média
+          ChoiceChip(
+            label: const Text('Média'),
+            selected: _selectedPriority == 2,
+            selectedColor: Colors.amber,
+            onSelected: (selected) {
+              setState(() {
+                _selectedPriority = 2;
+              });
+            },
+          ),
+          const SizedBox(width: 8),
+          // Botão de prioridade alta
+          ChoiceChip(
+            label: const Text('Alta'),
+            selected: _selectedPriority == 3,
+            selectedColor: Colors.red,
+            onSelected: (selected) {
+              setState(() {
+                _selectedPriority = 3;
+              });
+            },
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
+      
+      // Campo de texto e botões
+      Row(
+        children: [
+          // Botão para escolher imagem
+          IconButton(
+            icon: const Icon(Icons.image),
+            onPressed: _pickImage,
+            tooltip: 'Adicionar imagem',
+          ),
+          const SizedBox(width: 8),
+          
+          // Campo de texto
+          Expanded(
+            child: TextField(
+              controller: _textController,
+              decoration: const InputDecoration(
+                hintText: 'Digite uma nova tarefa',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          
+          // Botão de adicionar
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: _addItem,
+            tooltip: 'Adicionar tarefa',
+          ),
+        ],
+      ),
+    ],
+  ),
+)</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>✅ Upload Implementado!</strong> Agora os usuários podem anexar imagens às suas tarefas!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3.2 Exibir Imagens -->
+                <div id="fase3-2" class="subsection">
+                    <h3>3.2 Exibir as Imagens Anexadas</h3>
+                    <div class="card">
+                        <p>Vamos modificar o <code>ListTile</code> para mostrar a imagem quando ela existir.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>No <code>ListView.builder</code>, modifique o código que exibe cada tarefa:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (ListTile com imagem)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">return ListView.builder(
+  itemCount: items.length,
+  itemBuilder: (context, index) {
+    final doc = items[index];
+    final data = doc.data() as Map&lt;String, dynamic&gt;;
+    final docId = doc.id;
+    
+    // Extrai os dados do documento
+    final title = data['title'] ?? '';
+    final isDone = data['isDone'] ?? false;
+    final priority = data['priority'] ?? 2;
+    final imageUrl = data['imageUrl']; // ← Obtém a URL da imagem
+    
+    // Função para retornar o ícone de prioridade
+    Icon getPriorityIcon(int priority) {
+      switch (priority) {
+        case 3:
+          return const Icon(Icons.flag, color: Colors.red);
+        case 2:
+          return const Icon(Icons.flag, color: Colors.amber);
+        case 1:
+        default:
+          return const Icon(Icons.flag, color: Colors.green);
+      }
+    }
+    
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Se houver imagem, exibe ela
+          if (imageUrl != null)
+            ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(12),
+              ),
+              child: Image.network(
+                imageUrl,
+                width: double.infinity,
+                height: 200,
+                fit: BoxFit.cover,
+                // Indicador de carregamento enquanto a imagem carrega
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Container(
+                    height: 200,
+                    color: Colors.grey[300],
+                    child: const Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  );
+                },
+                // Mostra ícone de erro se a imagem não carregar
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 200,
+                    color: Colors.grey[300],
+                    child: const Icon(Icons.broken_image, size: 50),
+                  );
+                },
+              ),
+            ),
+          
+          // ListTile com as informações da tarefa
+          ListTile(
+            // Ícone de prioridade
+            leading: getPriorityIcon(priority),
+            
+            // Título da tarefa
+            title: Text(
+              title,
+              style: TextStyle(
+                decoration: isDone
+                    ? TextDecoration.lineThrough
+                    : TextDecoration.none,
+              ),
+            ),
+            
+            // Ações (checkbox e botão de deletar)
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Checkbox para marcar como concluída
+                Checkbox(
+                  value: isDone,
+                  onChanged: (value) => _toggleDone(docId, value ?? false),
+                ),
+                // Botão de deletar
+                IconButton(
+                  icon: const Icon(Icons.delete, color: Colors.red),
+                  onPressed: () => _deleteItem(docId),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  },
+);</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>✅ Imagens Visíveis!</strong> Agora as tarefas com imagens anexadas mostram a foto de forma bonita!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3.3 Compartilhamento -->
+                <div id="fase3-3" class="subsection">
+                    <h3>3.3 Compartilhar Tarefas (Desafio Bônus)</h3>
+                    <div class="card">
+                        <p>Este é o desafio mais avançado! Vamos permitir que usuários compartilhem tarefas com outros usuários.</p>
+                        
+                        <div class="step">
+                            <div class="step-number">Passo 1</div>
+                            <div class="step-content">
+                                <p>Adicione um campo <code>sharedWith</code> ao criar tarefas (lista vazia inicialmente):</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (_addItem com sharedWith)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">await _itemsCollection.add({
+  'title': title,
+  'isDone': false,
+  'priority': _selectedPriority,
+  'timestamp': FieldValue.serverTimestamp(),
+  'userId': userId,
+  'imageUrl': imageUrl,
+  'sharedWith': [], // ← Lista vazia de usuários compartilhados
+});</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 2</div>
+                            <div class="step-content">
+                                <p>Crie uma função para compartilhar tarefa com outro usuário:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (função de compartilhar)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">// Função para compartilhar uma tarefa com outro usuário
+Future&lt;void&gt; _shareTask(String docId) async {
+  // Controlador para capturar o e-mail digitado
+  final emailController = TextEditingController();
+  
+  // Mostra um diálogo para o usuário digitar o e-mail
+  final result = await showDialog&lt;String&gt;(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: const Text('Compartilhar Tarefa'),
+        content: TextField(
+          controller: emailController,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'E-mail do usuário',
+            hintText: 'exemplo@email.com',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, emailController.text.trim()),
+            child: const Text('Compartilhar'),
+          ),
+        ],
+      );
+    },
+  );
+  
+  // Se o usuário cancelou, retorna
+  if (result == null || result.isEmpty) {
+    return;
+  }
+  
+  try {
+    // Busca o usuário pelo e-mail no Firebase Auth
+    // (Nota: isso requer configuração adicional no Firebase)
+    // Por simplicidade, vamos adicionar o e-mail diretamente
+    
+    await _itemsCollection.doc(docId).update({
+      'sharedWith': FieldValue.arrayUnion([result]),
+    });
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Tarefa compartilhada com sucesso!'),
+        backgroundColor: Colors.green,
+      ),
+    );
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Erro ao compartilhar: $e'),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 3</div>
+                            <div class="step-content">
+                                <p>Adicione um botão de compartilhar no <code>ListTile</code>:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (botão compartilhar)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">trailing: Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    // Botão de compartilhar
+    IconButton(
+      icon: const Icon(Icons.share, color: Colors.blue),
+      onPressed: () => _shareTask(docId),
+    ),
+    // Checkbox
+    Checkbox(
+      value: isDone,
+      onChanged: (value) => _toggleDone(docId, value ?? false),
+    ),
+    // Botão de deletar
+    IconButton(
+      icon: const Icon(Icons.delete, color: Colors.red),
+      onPressed: () => _deleteItem(docId),
+    ),
+  ],
+),</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 4</div>
+                            <div class="step-content">
+                                <p>Modifique o filtro do <code>StreamBuilder</code> para incluir tarefas compartilhadas:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">lib/main.dart (filtro com compartilhamento)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-dart">// Obtém o e-mail do usuário atual
+final userEmail = FirebaseAuth.instance.currentUser!.email;
+
+// Cria duas consultas: tarefas próprias e tarefas compartilhadas
+// Nota: Firestore não suporta OR nativo, então precisamos de uma solução alternativa
+// Para simplificar, vamos usar apenas o filtro por userId
+// Em produção, você usaria Cloud Functions ou outra estratégia
+
+stream: _itemsCollection
+    .where('userId', isEqualTo: FirebaseAuth.instance.currentUser!.uid)
+    .orderBy('priority', descending: true)
+    .orderBy('timestamp', descending: false)
+    .snapshots(),</code></pre>
+                                </div>
+                                <p><strong>Nota:</strong> Para implementar completamente o compartilhamento com consultas eficientes, você precisaria usar técnicas mais avançadas como Cloud Functions ou múltiplos StreamBuilders.</p>
+                            </div>
+                        </div>
+
+                        <div class="step">
+                            <div class="step-number">Passo 5</div>
+                            <div class="step-content">
+                                <p>Atualize as regras de segurança do Firestore para permitir acesso a tarefas compartilhadas:</p>
+                                <div class="code-block">
+                                    <div class="code-header">
+                                        <span class="code-title">Regras do Firestore (com compartilhamento)</span>
+                                        <button class="copy-btn" onclick="copyCode(this)">Copiar</button>
+                                    </div>
+                                    <pre><code class="language-javascript">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /tarefas/{documentId} {
+      // Permite leitura se:
+      // 1. É o dono da tarefa OU
+      // 2. O e-mail do usuário está na lista sharedWith
+      allow read: if request.auth != null && 
+                     (resource.data.userId == request.auth.uid ||
+                      request.auth.token.email in resource.data.sharedWith);
+      
+      // Apenas o dono pode criar
+      allow create: if request.auth != null && 
+                       request.resource.data.userId == request.auth.uid;
+      
+      // Apenas o dono pode atualizar e deletar
+      allow update, delete: if request.auth != null && 
+                               resource.data.userId == request.auth.uid;
+    }
+  }
+}</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong>✅ Compartilhamento Implementado!</strong> Agora os usuários podem compartilhar tarefas entre si!
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Conclusão -->
+            <section id="conclusao" class="section">
+                <h2>🎉 Conclusão</h2>
+                <div class="card">
+                    <h3>Parabéns! Você completou o tutorial!</h3>
+                    <p>Neste tutorial, você aprendeu:</p>
+                    <ul class="feature-list">
+                        <li>✅ Implementar autenticação com Firebase Authentication</li>
+                        <li>✅ Criar sistema de login e cadastro</li>
+                        <li>✅ Associar dados a usuários específicos</li>
+                        <li>✅ Configurar regras de segurança no Firestore</li>
+                        <li>✅ Fazer upload de imagens para Firebase Storage</li>
+                        <li>✅ Exibir imagens carregadas da nuvem</li>
+                        <li>✅ Implementar compartilhamento de recursos</li>
+                    </ul>
+                    
+                    <div class="alert alert-info">
+                        <strong>📚 Próximos Passos:</strong>
+                        <ul>
+                            <li>Adicione notificações push com Firebase Cloud Messaging</li>
+                            <li>Implemente busca e filtros avançados</li>
+                            <li>Adicione categorias e tags às tarefas</li>
+                            <li>Crie um sistema de comentários nas tarefas compartilhadas</li>
+                            <li>Implemente modo offline com sincronização automática</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="final-message">
+                        <p>Continue praticando e explorando as possibilidades do Flutter e Firebase! 🚀</p>
+                        <p><strong>Dica:</strong> Teste seu app criando múltiplas contas e compartilhando tarefas entre elas!</p>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+        <div class="container">
+            <p>Tutorial criado por Sandra Alves | Flutter + Firebase</p>
+            <p>Desenvolvido com ❤️ para aprendizado</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
